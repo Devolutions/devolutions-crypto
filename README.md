@@ -9,6 +9,7 @@ devolutions-crypto uses the following algorithms.
  * Symmetric cryptography: XChaCha20Poly1305
  * Public-key cryptography: Curve25519
  * Asymmetric encryption: ECIES
+ * Key encapsulation: X-Wing (ML-KEM-768 + X25519)
  * Key exchange: x25519, ECDH over Curve25519
  * Key derivation: Argon2id, PBKDF2-HMAC-SHA2-256
  * Password Hashing: PBKDF2-HMAC-SHA2-256

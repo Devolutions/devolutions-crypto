@@ -34,7 +34,8 @@ runs:
         echo "yes" | ./sdkmanager emulator
         echo "yes" | ./sdkmanager "platform-tools"
 
-        sudo apt-get install libpulse0
+        sudo apt-get update
+        sudo apt-get install -y libpulse0
 
         echo "/usr/local/lib/android/sdk/platform-tools" >> $GITHUB_PATH
         echo "/usr/local/lib/android/sdk/emulator" >> $GITHUB_PATH
