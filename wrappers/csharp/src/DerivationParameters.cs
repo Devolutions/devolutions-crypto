@@ -44,5 +44,14 @@ namespace Devolutions.Cryptography
         {
             return this.Payload;
         }
+
+        /// <summary>
+        /// Gets the version of these derivation parameters.
+        /// </summary>
+        /// <returns>Returns the stored <see cref="KeyDerivationVersion"/>, never <see cref="KeyDerivationVersion.Latest"/>.</returns>
+        public KeyDerivationVersion GetVersion()
+        {
+            return (KeyDerivationVersion)Utils.GetVersion(this.Payload, DataType.KeyDerivation);
+        }
     }
 }

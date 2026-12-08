@@ -208,6 +208,9 @@ namespace Devolutions.Cryptography
         [DllImport(LibName, EntryPoint = "ValidateHeader", CallingConvention = CallingConvention.Cdecl)]
         internal static extern long ValidateHeader(byte[] data, UIntPtr dataLength, ushort dataType);
 
+        [DllImport(LibName, EntryPoint = "GetVersion", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern long GetVersionNative(byte[] data, UIntPtr dataLength, ushort dataType);
+
         [DllImport(LibName, EntryPoint = "VerifyPassword", CallingConvention = CallingConvention.Cdecl)]
         internal static extern long VerifyPasswordNative(byte[] password, UIntPtr passwordLength, byte[] hash, UIntPtr hashLength);
 
