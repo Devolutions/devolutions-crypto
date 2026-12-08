@@ -22,13 +22,3 @@ npm test
 # Run tests in watch mode
 npm run test:watch
 ```
-
-## Test Files
-
-- `asymmetric.ts` - Asymmetric encryption and key exchange tests
-- `conformity.ts` - Cross-language compatibility tests
-- `hashing.ts` - Password hashing tests
-- `secret-sharing.ts` - Shamir's Secret Sharing tests
-- `signature.ts` - Digital signature tests
-- `symmetric.ts` - Symmetric encryption tests
-- `utils.ts` - Key generation, derivation, and encoding tests

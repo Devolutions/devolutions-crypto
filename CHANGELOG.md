@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - C#: `GetVersion()` on `SecretKey`, `SigningKeyPair`, `SigningPublicKey` and `DerivationParameters`, and `GetVersion()`, `GetPublicKey()`, `GetPrivateKey()` and `Generate()` on `KeyPair`.
 - C#: `SecretKey.Generate`, `SigningKeyPair.Generate`, `SigningKeyPair.Sign` and `EncapsulationResult.GetEncapsulatedKey`, returning the new object types.
 - C#: `SigningKeyVersion`, `SecretSharingVersion`, `KeyDerivationVersion`, `KdfEncryptedDataVersion` and `OnlineCiphertextVersion` enums, and `DataType.KeyDerivation`.
+- WASM: `version()` on `PublicKey`, `PrivateKey`, `SecretKey`, `KeyPair`, `SigningKeyPair`, `SigningPublicKey`, `DerivationParameters` and the new classes below, and `getVersion(data, dataType)` for raw bytes.
+- WASM: `Ciphertext`, `Signature`, `PasswordHash`, `Share`, `EncapsulatedKey` and `KdfEncryptedData` classes with `fromBytes`, `bytes` and their operations, and `KeyPair.getPublicKey()` / `getPrivateKey()` / `generate()`. The existing function API and the `KeyPair.public` / `private` getters are unchanged.
 
 ## [0.11.0] - 2026-12-04
 

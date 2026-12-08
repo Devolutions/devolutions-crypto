@@ -41,12 +41,16 @@ use signature_v1::SignatureV1;
 use std::borrow::Borrow;
 use std::convert::TryFrom;
 
+#[cfg(feature = "wbindgen")]
+use wasm_bindgen::prelude::*;
+
 #[cfg(feature = "fuzz")]
 use arbitrary::Arbitrary;
 
 /// A versionned signature. Can be used to validate if some data has been tampered.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen(inspectable))]
 pub struct Signature {
     pub(crate) header: Header<Signature>,
     payload: SignaturePayload,

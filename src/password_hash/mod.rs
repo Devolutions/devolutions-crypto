@@ -38,12 +38,16 @@ use password_hash_v2::PasswordHashV2;
 use std::borrow::Borrow;
 use std::convert::TryFrom;
 
+#[cfg(feature = "wbindgen")]
+use wasm_bindgen::prelude::*;
+
 #[cfg(feature = "fuzz")]
 use arbitrary::Arbitrary;
 
 /// A versionned password hash. Can be used to validate a password without storing the password.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen(inspectable))]
 pub struct PasswordHash {
     pub(crate) header: Header<PasswordHash>,
     payload: PasswordHashPayload,

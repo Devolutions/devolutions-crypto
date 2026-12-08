@@ -61,12 +61,16 @@ use ciphertext_v3::CiphertextV3Asymmetric;
 use std::borrow::Borrow;
 use std::convert::TryFrom;
 
+#[cfg(feature = "wbindgen")]
+use wasm_bindgen::prelude::*;
+
 #[cfg(feature = "fuzz")]
 use arbitrary::Arbitrary;
 
 /// A versionned ciphertext. Can be either symmetric or asymmetric.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen(inspectable))]
 pub struct Ciphertext {
     pub(crate) header: Header<Ciphertext>,
     payload: CiphertextPayload,
