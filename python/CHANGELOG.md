@@ -4,13 +4,13 @@ All notable changes to the Python package will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
-## [Unreleased]
+## [2026.12.4] - 2026-12-04
 
 ### Added
 
 - Post-quantum X-Wing support: `generate_keypair(KeyVersion.V2)`, `encrypt_asymmetric(..., CiphertextVersion.V3)`, and `encapsulate` / `decapsulate`.
 
-## [0.10.3] - 2026-10-26
+## [2026.10.26] - 2026-10-26
 
 ### Breaking changes
 
