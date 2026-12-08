@@ -411,3 +411,13 @@ online_ciphertext_impl!(Encryptor, encrypt, V1);
 online_ciphertext_impl!(Decryptor, decrypt, V1);
 
 online_ciphertext_header_impl!(V1);
+
+impl OnlineCiphertextHeader {
+    /// Returns the version of the online ciphertext. The first version is stored as `Latest` (0) in the header and is reported as `V1`.
+    pub fn version(&self) -> crate::OnlineCiphertextVersion {
+        match self.header.version {
+            crate::OnlineCiphertextVersion::Latest => crate::OnlineCiphertextVersion::V1,
+            version => version,
+        }
+    }
+}

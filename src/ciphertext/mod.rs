@@ -1054,3 +1054,10 @@ fn v3_truncated_rejected() {
         ));
     }
 }
+
+impl Ciphertext {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::CiphertextVersion {
+        self.header.version
+    }
+}

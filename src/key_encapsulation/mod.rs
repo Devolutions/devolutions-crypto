@@ -177,6 +177,13 @@ impl From<EncapsulatedKeyPayload> for Vec<u8> {
     }
 }
 
+impl EncapsulatedKey {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::KeyEncapsulationVersion {
+        self.header.version
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -633,3 +633,31 @@ fn latest_keypair_is_still_v1() {
     assert_eq!(keypair.private_key.header.version, KeyVersion::V1);
     assert_eq!(keypair.public_key.header.version, KeyVersion::V1);
 }
+
+impl PublicKey {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::KeyVersion {
+        self.header.version
+    }
+}
+
+impl PrivateKey {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::KeyVersion {
+        self.header.version
+    }
+}
+
+impl SecretKey {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::KeyVersion {
+        self.header.version
+    }
+}
+
+impl KeyPair {
+    /// Returns the version of the key pair, read from the header of its public key.
+    pub fn version(&self) -> crate::KeyVersion {
+        self.public_key.header.version
+    }
+}

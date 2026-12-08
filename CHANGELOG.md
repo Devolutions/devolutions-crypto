@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased] -
 
+### Added
+
+- Rust: public `version()` accessor on `Ciphertext`, `PublicKey`, `PrivateKey`, `SecretKey`, `KeyPair`, `Signature`, `PasswordHash`, `Share`, `EncapsulatedKey`, `SigningKeyPair`, `SigningPublicKey`, `DerivationParameters`, `KdfEncryptedData` and `OnlineCiphertextHeader`, and `utils::get_version(data, data_type)`, which reads the version from the header of serialized data without parsing the payload.
+
 ## [0.11.0] - 2026-12-04
 
 ### Breaking Changes

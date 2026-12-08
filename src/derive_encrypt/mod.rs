@@ -187,6 +187,13 @@ impl TryFrom<&[u8]> for KdfEncryptedData {
     }
 }
 
+impl KdfEncryptedData {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::KdfEncryptedDataVersion {
+        self.header.version
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::Pbkdf2;

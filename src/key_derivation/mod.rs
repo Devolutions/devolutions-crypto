@@ -194,7 +194,12 @@ pub fn derive_key(
     }
 }
 
-// ── Tests ─────────────────────────────────────────────────────────────────────
+impl DerivationParameters {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::KeyDerivationVersion {
+        self.header.version
+    }
+}
 
 #[cfg(test)]
 mod tests {

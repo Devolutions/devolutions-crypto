@@ -200,3 +200,10 @@ fn secret_sharing_test() {
     assert_eq!(key2.len(), 32);
     assert!(join_shares(&shares[2..4]).is_err());
 }
+
+impl Share {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::SecretSharingVersion {
+        self.header.version
+    }
+}

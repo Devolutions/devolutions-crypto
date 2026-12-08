@@ -270,3 +270,17 @@ fn test_signing_keypair_v1() {
     let _: SigningKeyPair = (keypair_bytes.as_slice()).try_into().unwrap();
     let _: SigningPublicKey = (public_bytes.as_slice()).try_into().unwrap();
 }
+
+impl SigningPublicKey {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::SigningKeyVersion {
+        self.header.version
+    }
+}
+
+impl SigningKeyPair {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::SigningKeyVersion {
+        self.header.version
+    }
+}
