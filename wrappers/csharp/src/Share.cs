@@ -38,7 +38,7 @@ namespace Devolutions.Cryptography
                 throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
             }
 
-            if (nbShares < 0 || nbShares > byte.MaxValue || threshold < 0 || threshold > byte.MaxValue)
+            if (nbShares < 0 || nbShares > byte.MaxValue || threshold < 0 || threshold > byte.MaxValue || secretLength < 0)
             {
                 throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
             }
