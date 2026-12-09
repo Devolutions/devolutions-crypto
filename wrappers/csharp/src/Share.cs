@@ -38,6 +38,11 @@ namespace Devolutions.Cryptography
                 throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
             }
 
+            if (nbShares < 0 || nbShares > byte.MaxValue || threshold < 0 || threshold > byte.MaxValue)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
             byte[][] raw = Managed.GenerateSharedKey(nbShares, threshold, secretLength);
             Share[] shares = new Share[raw.Length];
 
@@ -65,7 +70,7 @@ namespace Devolutions.Cryptography
 
             for (int i = 0; i < shares.Length; i++)
             {
-                if (shares[i] == null)
+                if (shares[i] == null || shares[i].payload.Length < Utils.HeaderSize + 3)
                 {
                     throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
                 }

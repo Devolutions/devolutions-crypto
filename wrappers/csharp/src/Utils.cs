@@ -490,18 +490,23 @@ namespace Devolutions.Cryptography
                 byte[] buffer = new byte[HeaderSize];
 
                 int count = 0;
-                while (count < HeaderSize)
+                try
                 {
-                    int read = stream.Read(buffer, count, HeaderSize - count);
-                    if (read == 0)
+                    while (count < HeaderSize)
                     {
-                        break;
+                        int read = stream.Read(buffer, count, HeaderSize - count);
+                        if (read == 0)
+                        {
+                            break;
+                        }
+
+                        count += read;
                     }
-
-                    count += read;
                 }
-
-                stream.Position = originalPosition;
+                finally
+                {
+                    stream.Position = originalPosition;
+                }
 
                 if (count < HeaderSize)
                 {
