@@ -31,6 +31,8 @@ namespace Devolutions.Cryptography
             return new PrivateKey(data);
         }
 
+        internal byte[] Payload => this.payload;
+
         /// <summary>
         /// Serialize the <see cref="PrivateKey"/> to a byte array.
         /// </summary>

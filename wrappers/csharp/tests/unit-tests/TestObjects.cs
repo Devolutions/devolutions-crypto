@@ -314,5 +314,34 @@ namespace Devolutions.Crypto.Tests
                 return base.Read(buffer, offset, Math.Min(count, 3));
             }
         }
+
+        [TestMethod]
+        public void GetVersionRejectsAnUnknownVersion()
+        {
+            byte[] cipher = Managed.EncryptWithKey(Data, TestData.BytesTestKey)!;
+            cipher[6] = 99;
+            cipher[7] = 0;
+
+            Assert.ThrowsException<DevolutionsCryptoException>(() => Utils.GetVersion(cipher, DataType.Cipher));
+            Assert.ThrowsException<DevolutionsCryptoException>(() => Ciphertext.FromByteArray(cipher));
+        }
+
+        [TestMethod]
+        public void GetVersionRejectsAnUndefinedDataType()
+        {
+            byte[] cipher = Managed.EncryptWithKey(Data, TestData.BytesTestKey)!;
+
+            Assert.ThrowsException<DevolutionsCryptoException>(() => Utils.GetVersion(cipher, (DataType)200));
+        }
+
+        [TestMethod]
+        public void ShareJoinRejectsAShareShorterThanItsHeaderAndPayload()
+        {
+            Share[] shares = Share.Generate(3, 2, 10);
+            byte[] truncated = new byte[8];
+            Array.Copy(shares[0].ToByteArray(), truncated, truncated.Length);
+
+            Assert.ThrowsException<DevolutionsCryptoException>(() => Share.Join(new[] { Share.FromByteArray(truncated), shares[1] }));
+        }
     }
 }

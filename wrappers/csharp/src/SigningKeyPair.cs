@@ -65,7 +65,7 @@ namespace Devolutions.Cryptography.Signature
         /// <returns>Returns the generated <see cref="SigningKeyPair"/>.</returns>
         public static SigningKeyPair Generate(SigningKeyVersion version = SigningKeyVersion.Latest)
         {
-            return Managed.GenerateSigningKeyPair((SignatureVersion)(int)version);
+            return Managed.GenerateSigningKeyPair(ToSignatureVersion(version));
         }
 
         /// <summary>
@@ -87,6 +87,16 @@ namespace Devolutions.Cryptography.Signature
         public SigningKeyVersion GetVersion()
         {
             return (SigningKeyVersion)Utils.GetVersion(this.Payload, DataType.SigningKey);
+        }
+
+        private static SignatureVersion ToSignatureVersion(SigningKeyVersion version)
+        {
+            return version switch
+            {
+                SigningKeyVersion.Latest => SignatureVersion.Latest,
+                SigningKeyVersion.V1 => SignatureVersion.V1,
+                _ => throw new DevolutionsCryptoException(ManagedError.InvalidParameter),
+            };
         }
     }
 }

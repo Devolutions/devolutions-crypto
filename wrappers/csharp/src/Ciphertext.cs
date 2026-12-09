@@ -120,7 +120,7 @@ namespace Devolutions.Cryptography
                 throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
             }
 
-            return Managed.DecryptAsymmetric(this.payload, key.ToByteArray(), aad) ?? throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            return Managed.DecryptAsymmetric(this.payload, key.Payload, aad) ?? throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
         }
     }
 }
