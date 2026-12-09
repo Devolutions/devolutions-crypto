@@ -189,3 +189,10 @@ fn test_signature_v1() {
     assert!(sig1.verify(data, &public_parsed));
     assert!(sig2.verify(data, &public_parsed));
 }
+
+impl Signature {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::SignatureVersion {
+        self.header.version
+    }
+}

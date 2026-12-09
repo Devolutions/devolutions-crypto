@@ -248,3 +248,10 @@ fn password_v1_roundtrip_bytes() {
     assert!(hash2.verify_password(pass));
     assert!(!hash2.verify_password(b"wrongpassword"));
 }
+
+impl PasswordHash {
+    /// Returns the version stored in the header, never `Latest`.
+    pub fn version(&self) -> crate::PasswordHashVersion {
+        self.header.version
+    }
+}

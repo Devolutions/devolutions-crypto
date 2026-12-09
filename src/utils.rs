@@ -161,6 +161,74 @@ pub fn validate_header(data: &[u8], data_type: DataType) -> bool {
     }
 }
 
+/// Reads the version stored in the header of serialized data, without parsing the payload.
+/// # Arguments
+///  * `data` - The serialized data.
+///  * `data_type` - The expected type of the data.
+/// # Returns
+/// The raw version number (1 for `V1`, 2 for `V2`, ...). A stored `0` (the `Latest` placeholder) is rejected with `Error::UnknownVersion`,
+/// except for `DataType::OnlineCiphertext`, which has always been written with `0` for its first version and is reported as `1`.
+/// Returns `Error::InvalidLength` if `data` is shorter than a header, and the header parsing errors
+/// (`Error::InvalidSignature`, `Error::UnknownType`, `Error::UnknownSubtype`, `Error::UnknownVersion`, `Error::InvalidData`) if the header is not valid for `data_type`.
+/// # Example
+/// ```
+/// use devolutions_crypto::DataType;
+/// use devolutions_crypto::ciphertext::{encrypt, CiphertextVersion};
+/// use devolutions_crypto::utils::{generate_key, get_version};
+///
+/// let key = generate_key(32).expect("generate key shouldn't fail");
+/// let ciphertext: Vec<u8> = encrypt(b"test", &key, CiphertextVersion::V2)
+///     .expect("encryption shouldn't fail")
+///     .into();
+///
+/// assert_eq!(2, get_version(&ciphertext, DataType::Ciphertext).expect("header should be valid"));
+/// assert!(get_version(&ciphertext, DataType::PasswordHash).is_err());
+/// ```
+pub fn get_version(data: &[u8], data_type: DataType) -> Result<u16> {
+    use super::ciphertext::Ciphertext;
+    use super::derive_encrypt::KdfEncryptedData;
+    use super::key::PublicKey;
+    use super::key_derivation::DerivationParameters;
+    use super::key_encapsulation::EncapsulatedKey;
+    use super::password_hash::PasswordHash;
+    use super::secret_sharing::Share;
+    use super::signature::Signature;
+    use super::signing_key::SigningPublicKey;
+
+    if data.len() < Header::len() {
+        return Err(Error::InvalidLength);
+    }
+
+    let header = &data[0..Header::len()];
+
+    let version: u16 = match data_type {
+        DataType::None => return Err(Error::InvalidDataType),
+        DataType::Ciphertext => Header::<Ciphertext>::try_from(header)?.version.into(),
+        DataType::PasswordHash => Header::<PasswordHash>::try_from(header)?.version.into(),
+        DataType::Key => Header::<PublicKey>::try_from(header)?.version.into(),
+        DataType::SigningKey => Header::<SigningPublicKey>::try_from(header)?.version.into(),
+        DataType::Share => Header::<Share>::try_from(header)?.version.into(),
+        DataType::Signature => Header::<Signature>::try_from(header)?.version.into(),
+        DataType::OnlineCiphertext => Header::<OnlineCiphertextHeader>::try_from(header)?
+            .version
+            .into(),
+        DataType::KeyDerivation => Header::<DerivationParameters>::try_from(header)?
+            .version
+            .into(),
+        DataType::KdfEncryptedData => Header::<KdfEncryptedData>::try_from(header)?.version.into(),
+        DataType::EncapsulatedKey => Header::<EncapsulatedKey>::try_from(header)?.version.into(),
+    };
+
+    if version == 0 {
+        return match data_type {
+            DataType::OnlineCiphertext => Ok(1),
+            _ => Err(Error::UnknownVersion),
+        };
+    }
+
+    Ok(version)
+}
+
 /// Temporarly binded here for a specific use case, don't rely on this.
 ///
 /// Copied and modified from:
