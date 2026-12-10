@@ -255,5 +255,5 @@ jobs:
         autocreate: 'true'
         bom_filename: bom.xml
         project_name: 'devolutions-crypto'
-        project_version: ${{ github.event.inputs.version }}
+        project_version: ${{ steps.version.outputs.version_native }}
         server_hostname: 'dtrack-api.devolutions.com'
