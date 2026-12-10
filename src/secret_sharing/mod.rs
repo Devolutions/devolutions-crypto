@@ -44,7 +44,7 @@ use arbitrary::Arbitrary;
 /// A part of the secret key. You need multiple of them to recompute the secret key.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
-#[cfg_attr(feature = "wbindgen", wasm_bindgen(inspectable))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen)]
 pub struct Share {
     pub(crate) header: Header<Share>,
     payload: SharePayload,

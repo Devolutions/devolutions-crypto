@@ -896,6 +896,9 @@ impl Share {
         )?)
     }
 
+    /// Recovers the secret from the given shares.
+    ///
+    /// The `Share` objects are consumed: they are freed by this call, even when it throws, and cannot be used afterwards.
     #[wasm_bindgen]
     pub fn join(shares: Vec<Share>) -> Result<Vec<u8>, JsValue> {
         Ok(secret_sharing::join_shares(&shares)?)

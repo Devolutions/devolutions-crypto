@@ -47,7 +47,7 @@ use arbitrary::Arbitrary;
 /// A versionned password hash. Can be used to validate a password without storing the password.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
-#[cfg_attr(feature = "wbindgen", wasm_bindgen(inspectable))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen)]
 pub struct PasswordHash {
     pub(crate) header: Header<PasswordHash>,
     payload: PasswordHashPayload,

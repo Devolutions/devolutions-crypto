@@ -25,6 +25,9 @@ import {
   generateKeyPair,
   generateSecretKey,
   generateSigningKeyPair,
+  Argon2Parameters,
+  deriveSecretKeyArgon2,
+  deriveSecretKeyPbkdf2,
   getPbkdf2DerivationParameters,
   getVersion,
   decrypt,
@@ -249,5 +252,37 @@ describe('version', () => {
 
     assert.throws(() => Ciphertext.fromBytes(new Uint8Array(0)))
     assert.throws(() => Ciphertext.fromBytes(wrongTypeForCiphertext))
+  })
+
+  test('DerivationParameters.derive reproduces the derived key', () => {
+    const password = encoder.encode('password')
+
+    const pbkdf2 = deriveSecretKeyPbkdf2(password, 10)
+    assert.deepStrictEqual(pbkdf2.parameters.derive(password).bytes, pbkdf2.secretKey.bytes)
+    const pbkdf2Restored = DerivationParameters.fromBytes(pbkdf2.parameters.bytes)
+    assert.deepStrictEqual(pbkdf2Restored.derive(password).bytes, pbkdf2.secretKey.bytes)
+    assert.notDeepStrictEqual(pbkdf2Restored.derive(encoder.encode('other')).bytes, pbkdf2.secretKey.bytes)
+
+    const argon2 = deriveSecretKeyArgon2(password, new Argon2Parameters())
+    assert.deepStrictEqual(argon2.parameters.derive(password).bytes, argon2.secretKey.bytes)
+    const argon2Restored = DerivationParameters.fromBytes(argon2.parameters.bytes)
+    assert.deepStrictEqual(argon2Restored.derive(password).bytes, argon2.secretKey.bytes)
+    assert.strictEqual(argon2Restored.derive(password).version(), KeyVersion.V1)
+  })
+
+  test('fromBytes rejects key bytes of another key type', () => {
+    const keyPair = KeyPair.generate()
+    assert.throws(() => SecretKey.fromBytes(keyPair.getPrivateKey().bytes))
+    assert.throws(() => SigningPublicKey.fromBytes(SigningKeyPair.generate().bytes))
+  })
+
+  test('Share.join consumes its inputs', () => {
+    const shares = Share.generate(5, 3, 32)
+    const tooFew = [shares[0], shares[1]]
+    assert.throws(() => Share.join(tooFew))
+    for (const share of tooFew) {
+      assert.throws(() => share.bytes)
+    }
+    assert.strictEqual(shares[2].version(), SecretSharingVersion.V1)
   })
 })
