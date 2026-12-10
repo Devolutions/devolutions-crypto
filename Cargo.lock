@@ -536,7 +536,7 @@ dependencies = [
 
 [[package]]
 name = "devolutions-crypto"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "aead-stream",
  "aes",
@@ -577,7 +577,7 @@ dependencies = [
 
 [[package]]
 name = "devolutions-crypto-cli"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "clap",
  "devolutions-crypto",
@@ -585,7 +585,7 @@ dependencies = [
 
 [[package]]
 name = "devolutions-crypto-ffi"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "base64",
  "devolutions-crypto",
@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "devolutions-crypto-fuzz"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "arbitrary 1.5.0",
  "devolutions-crypto",
@@ -603,14 +603,14 @@ dependencies = [
 
 [[package]]
 name = "devolutions-crypto-python"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "uniffi",
 ]
 
 [[package]]
 name = "devolutions-crypto-uniffi"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "devolutions-crypto",
  "rust-argon2",
