@@ -48,5 +48,52 @@ namespace Devolutions.Cryptography
                 return Convert.ToBase64String(this.PublicKey);
             }
         }
+
+        /// <summary>
+        /// Generate a new key pair.
+        /// </summary>
+        /// <param name="version">The key version to use.</param>
+        /// <returns>Returns the generated <see cref="KeyPair"/>.</returns>
+        public static KeyPair Generate(KeyVersion version = KeyVersion.Latest)
+        {
+            return Managed.GenerateKeyPair(version);
+        }
+
+        /// <summary>
+        /// Gets the public key as an object.
+        /// </summary>
+        /// <returns>Returns a <see cref="Devolutions.Cryptography.PublicKey"/> holding a copy of the public key bytes.</returns>
+        public PublicKey GetPublicKey()
+        {
+            if (this.PublicKey == null)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
+            return Devolutions.Cryptography.PublicKey.FromByteArray(this.PublicKey);
+        }
+
+        /// <summary>
+        /// Gets the private key as an object.
+        /// </summary>
+        /// <returns>Returns a <see cref="Devolutions.Cryptography.PrivateKey"/> holding a copy of the private key bytes.</returns>
+        public PrivateKey GetPrivateKey()
+        {
+            if (this.PrivateKey == null)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
+            return Devolutions.Cryptography.PrivateKey.FromByteArray(this.PrivateKey);
+        }
+
+        /// <summary>
+        /// Gets the version of this key pair.
+        /// </summary>
+        /// <returns>Returns the stored <see cref="KeyVersion"/>, never <see cref="KeyVersion.Latest"/>.</returns>
+        public KeyVersion GetVersion()
+        {
+            return (KeyVersion)Utils.GetVersion(this.PublicKey, DataType.Key);
+        }
     }
 }

@@ -9,6 +9,8 @@ namespace Devolutions.Cryptography
     /// </summary>
     public static class Utils
     {
+        internal const int HeaderSize = 8;
+
         /// <summary>
         /// Converts a base 64 string to a byte array.
         /// </summary>
@@ -410,6 +412,117 @@ namespace Devolutions.Cryptography
             }
 
             return Convert.ToBoolean(result);
+        }
+
+        internal static byte[] ValidatedCopy(byte[]? data, DataType type)
+        {
+            if (data == null)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
+            byte[] copy = (byte[])data.Clone();
+            GetVersion(copy, type);
+            return copy;
+        }
+
+        /// <summary>
+        /// Reads the version stored in the header of serialized data, without parsing the payload.
+        /// </summary>
+        /// <param name="data">The serialized data.</param>
+        /// <param name="type">The data type the buffer is expected to hold.</param>
+        /// <returns>Returns the raw version number (1 for V1, 2 for V2, and so on).</returns>
+        public static ushort GetVersion(byte[]? data, DataType type)
+        {
+            if (data == null)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
+            long result = Native.GetVersionNative(data, (UIntPtr)data.Length, (ushort)type);
+
+            if (result < 0)
+            {
+                HandleError(result);
+            }
+
+            return (ushort)result;
+        }
+
+        /// <summary>
+        /// Reads the version stored in the header of a base 64 encoded buffer.
+        /// </summary>
+        /// <param name="base64">The base 64 encoded serialized data.</param>
+        /// <param name="type">The data type the buffer is expected to hold.</param>
+        /// <returns>Returns the raw version number (1 for V1, 2 for V2, and so on).</returns>
+        public static ushort GetVersionFromBase64(string base64, DataType type)
+        {
+            return GetVersion(DecodeFromBase64(base64), type);
+        }
+
+        /// <summary>
+        /// Reads the version stored in the header of a stream. The stream must support both Seeking and Reading, and its position is restored.
+        /// </summary>
+        /// <param name="stream">The stream holding the serialized data.</param>
+        /// <param name="type">The data type the stream is expected to hold.</param>
+        /// <returns>Returns the raw version number (1 for V1, 2 for V2, and so on).</returns>
+        public static ushort GetVersionFromStream(Stream? stream, DataType type)
+        {
+            if (stream == null)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
+            try
+            {
+                if (!stream.CanSeek)
+                {
+                    throw new DevolutionsCryptoException(ManagedError.CanNotSeekStream);
+                }
+
+                if (!stream.CanRead)
+                {
+                    throw new DevolutionsCryptoException(ManagedError.CanNotReadStream);
+                }
+
+                long originalPosition = stream.Position;
+
+                byte[] buffer = new byte[HeaderSize];
+
+                int count = 0;
+                try
+                {
+                    while (count < HeaderSize)
+                    {
+                        int read = stream.Read(buffer, count, HeaderSize - count);
+                        if (read == 0)
+                        {
+                            break;
+                        }
+
+                        count += read;
+                    }
+                }
+                finally
+                {
+                    stream.Position = originalPosition;
+                }
+
+                if (count < HeaderSize)
+                {
+                    throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+                }
+
+                return GetVersion(buffer, type);
+            }
+            catch (DevolutionsCryptoException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new DevolutionsCryptoException(ManagedError.Error, exception: ex);
+            }
         }
 
         /// <summary>

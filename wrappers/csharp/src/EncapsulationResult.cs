@@ -25,5 +25,14 @@ namespace Devolutions.Cryptography
         /// Gets the shared secret key, usable with the symmetric methods.
         /// </summary>
         public SecretKey SecretKey { get; }
+
+        /// <summary>
+        /// Gets the encapsulated key as an object.
+        /// </summary>
+        /// <returns>Returns the <see cref="Devolutions.Cryptography.EncapsulatedKey"/>.</returns>
+        public Devolutions.Cryptography.EncapsulatedKey GetEncapsulatedKey()
+        {
+            return Devolutions.Cryptography.EncapsulatedKey.FromByteArray(this.EncapsulatedKey);
+        }
     }
 }

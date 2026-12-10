@@ -37,5 +37,14 @@ namespace Devolutions.Cryptography.Signature
         {
             return this.Payload;
         }
+
+        /// <summary>
+        /// Gets the version of this signing public key.
+        /// </summary>
+        /// <returns>Returns the stored <see cref="SigningKeyVersion"/>, never <see cref="SigningKeyVersion.Latest"/>.</returns>
+        public SigningKeyVersion GetVersion()
+        {
+            return (SigningKeyVersion)Utils.GetVersion(this.Payload, DataType.SigningKey);
+        }
     }
 }

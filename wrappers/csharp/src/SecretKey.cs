@@ -61,5 +61,29 @@ namespace Devolutions.Cryptography
         {
             return this.Payload;
         }
+
+        /// <summary>
+        /// Generate a new <see cref="SecretKey"/>.
+        /// </summary>
+        /// <param name="version">The key version to use. Only <see cref="KeyVersion.Latest"/> and <see cref="KeyVersion.V1"/> are valid for a secret key.</param>
+        /// <returns>Returns the generated <see cref="SecretKey"/>.</returns>
+        public static SecretKey Generate(KeyVersion version = KeyVersion.Latest)
+        {
+            if (version != KeyVersion.Latest && version != KeyVersion.V1)
+            {
+                throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            }
+
+            return Managed.GenerateSecretKey();
+        }
+
+        /// <summary>
+        /// Gets the version of this secret key.
+        /// </summary>
+        /// <returns>Returns the stored <see cref="KeyVersion"/>, never <see cref="KeyVersion.Latest"/>.</returns>
+        public KeyVersion GetVersion()
+        {
+            return (KeyVersion)Utils.GetVersion(this.Payload, DataType.Key);
+        }
     }
 }

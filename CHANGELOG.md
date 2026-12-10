@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 
 - Rust: public `version()` accessor on `Ciphertext`, `PublicKey`, `PrivateKey`, `SecretKey`, `KeyPair`, `Signature`, `PasswordHash`, `Share`, `EncapsulatedKey`, `SigningKeyPair`, `SigningPublicKey`, `DerivationParameters`, `KdfEncryptedData` and `OnlineCiphertextHeader`, and `utils::get_version(data, data_type)`, which reads the version from the header of serialized data without parsing the payload.
+- FFI: `GetVersion` export, backed by `utils::get_version`.
+- C#: `Utils.GetVersion`, `GetVersionFromBase64` and `GetVersionFromStream` return the raw version stored in a header.
+- C#: `Ciphertext`, `PublicKey`, `PrivateKey`, `EncapsulatedKey`, `Signature`, `PasswordHash`, `Share`, `KdfEncryptedData` and `OnlineCiphertextHeader` classes. They validate the header when parsed and expose `GetVersion()`. The existing `byte[]` API is unchanged.
+- C#: `GetVersion()` on `SecretKey`, `SigningKeyPair`, `SigningPublicKey` and `DerivationParameters`, and `GetVersion()`, `GetPublicKey()`, `GetPrivateKey()` and `Generate()` on `KeyPair`.
+- C#: `SecretKey.Generate`, `SigningKeyPair.Generate`, `SigningKeyPair.Sign` and `EncapsulationResult.GetEncapsulatedKey`, returning the new object types.
+- C#: `SigningKeyVersion`, `SecretSharingVersion`, `KeyDerivationVersion`, `KdfEncryptedDataVersion` and `OnlineCiphertextVersion` enums, and `DataType.KeyDerivation`.
 
 ## [0.11.0] - 2026-12-04
 

@@ -49,6 +49,11 @@ namespace Devolutions.Cryptography
         OnlineCiphertext = 7,
 
         /// <summary>
+        /// Serialized key derivation parameters.
+        /// </summary>
+        KeyDerivation = 8,
+
+        /// <summary>
         /// A blob containing key derivation parameters and an encrypted ciphertext.
         /// </summary>
         KdfEncryptedData = 9,
@@ -162,6 +167,91 @@ namespace Devolutions.Cryptography
 
         /// <summary>
         /// ed25519
+        /// </summary>
+        V1 = 1,
+    }
+
+    /// <summary>
+    /// Devolutions Crypto Signing Key Version.
+    /// </summary>
+    public enum SigningKeyVersion
+    {
+        /// <summary>
+        /// This is the latest version. (Currently ed25519)
+        /// </summary>
+        Latest = 0,
+
+        /// <summary>
+        /// ed25519
+        /// </summary>
+        V1 = 1,
+    }
+
+    /// <summary>
+    /// Devolutions Crypto Secret Sharing Version.
+    /// </summary>
+    public enum SecretSharingVersion
+    {
+        /// <summary>
+        /// This is the latest version.
+        /// </summary>
+        Latest = 0,
+
+        /// <summary>
+        /// Shamir secret sharing.
+        /// </summary>
+        V1 = 1,
+    }
+
+    /// <summary>
+    /// Devolutions Crypto Key Derivation Version.
+    /// </summary>
+    public enum KeyDerivationVersion
+    {
+        /// <summary>
+        /// This is the latest version.
+        /// </summary>
+        Latest = 0,
+
+        /// <summary>
+        /// PBKDF2-HMAC-SHA256.
+        /// </summary>
+        V1 = 1,
+
+        /// <summary>
+        /// Argon2id.
+        /// </summary>
+        V2 = 2,
+    }
+
+    /// <summary>
+    /// Devolutions Crypto Key Derivation Encrypted Data Version.
+    /// </summary>
+    public enum KdfEncryptedDataVersion
+    {
+        /// <summary>
+        /// This is the latest version.
+        /// </summary>
+        Latest = 0,
+
+        /// <summary>
+        /// Key derivation parameters followed by a ciphertext.
+        /// </summary>
+        V1 = 1,
+    }
+
+    /// <summary>
+    /// Devolutions Crypto Online Ciphertext Version.
+    /// </summary>
+    public enum OnlineCiphertextVersion
+    {
+        /// <summary>
+        /// This is the latest version.
+        /// </summary>
+        Latest = 0,
+
+        /// <summary>
+        /// Chunked XChaCha20Poly1305.
         /// </summary>
         V1 = 1,
     }

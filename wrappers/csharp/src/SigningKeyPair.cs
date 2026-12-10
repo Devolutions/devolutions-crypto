@@ -57,5 +57,46 @@ namespace Devolutions.Cryptography.Signature
         {
             return this.Payload;
         }
+
+        /// <summary>
+        /// Generate a new <see cref="SigningKeyPair"/>.
+        /// </summary>
+        /// <param name="version">The signing key version to use.</param>
+        /// <returns>Returns the generated <see cref="SigningKeyPair"/>.</returns>
+        public static SigningKeyPair Generate(SigningKeyVersion version = SigningKeyVersion.Latest)
+        {
+            return Managed.GenerateSigningKeyPair(ToSignatureVersion(version));
+        }
+
+        /// <summary>
+        /// Sign data with this key pair.
+        /// </summary>
+        /// <param name="data">The data to sign.</param>
+        /// <param name="version">The signature version to use.</param>
+        /// <returns>Returns the <see cref="Signature"/>.</returns>
+        public Signature Sign(byte[] data, SignatureVersion version = SignatureVersion.Latest)
+        {
+            byte[] signature = Managed.Sign(data, this, version) ?? throw new DevolutionsCryptoException(ManagedError.InvalidParameter);
+            return Signature.FromByteArray(signature);
+        }
+
+        /// <summary>
+        /// Gets the version of this signing key pair.
+        /// </summary>
+        /// <returns>Returns the stored <see cref="SigningKeyVersion"/>, never <see cref="SigningKeyVersion.Latest"/>.</returns>
+        public SigningKeyVersion GetVersion()
+        {
+            return (SigningKeyVersion)Utils.GetVersion(this.Payload, DataType.SigningKey);
+        }
+
+        private static SignatureVersion ToSignatureVersion(SigningKeyVersion version)
+        {
+            return version switch
+            {
+                SigningKeyVersion.Latest => SignatureVersion.Latest,
+                SigningKeyVersion.V1 => SignatureVersion.V1,
+                _ => throw new DevolutionsCryptoException(ManagedError.InvalidParameter),
+            };
+        }
     }
 }

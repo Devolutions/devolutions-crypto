@@ -2625,6 +2625,33 @@ pub unsafe extern "C" fn ValidateHeader(
     }
 }
 
+/// # Arguments
+///  * `data` - Pointer to the input buffer.
+///  * `data_length` - Length of the input buffer.
+///  * `data_type` - Type of the data.
+/// # Returns
+/// The version stored in the header (1 for V1, 2 for V2, ...), or a negative value if there is an error.
+/// # Safety
+/// This method is made to be called by C, so it is therefore unsafe. The caller should make sure it passes the right pointers and sizes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn GetVersion(data: *const u8, data_length: usize, data_type: u16) -> i64 {
+    unsafe {
+        if data.is_null() {
+            return Error::NullPointer.error_code();
+        };
+
+        let data = slice::from_raw_parts(data, data_length);
+
+        match DataType::try_from(data_type) {
+            Ok(t) => match utils::get_version(data, t) {
+                Ok(version) => version as i64,
+                Err(e) => e.error_code(),
+            },
+            Err(_) => Error::UnknownType.error_code(),
+        }
+    }
+}
+
 /// This is binded here for one specific use case, do not use it if you don't know what you're doing.
 /// # Safety
 /// This method is made to be called by C, so it is therefore unsafe. The caller should make sure it passes the right pointers and sizes.
