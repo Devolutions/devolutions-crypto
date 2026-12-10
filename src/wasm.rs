@@ -9,6 +9,7 @@ use super::DataType;
 use super::derive_encrypt;
 use super::key_derivation::{Argon2, DerivationParameters, Pbkdf2};
 use super::utils;
+use super::{KdfEncryptedData, KdfEncryptedDataVersion, KeyDerivationVersion};
 use super::{
     ciphertext,
     ciphertext::{Ciphertext, CiphertextVersion},
@@ -224,7 +225,7 @@ pub fn decrypt(data: &[u8], key: &[u8], aad: Option<Vec<u8>>) -> Result<Vec<u8>,
 }
 
 #[wasm_bindgen(js_name = "decryptAsymmetric")]
-pub fn decrypt_asymmetric(
+pub fn js_decrypt_asymmetric(
     data: &[u8],
     private_key: PrivateKey,
     aad: Option<Vec<u8>>,
@@ -296,7 +297,7 @@ pub fn encrypt_with_secret_key(
 }
 
 #[wasm_bindgen(js_name = "decryptWithSecretKey")]
-pub fn decrypt_with_secret_key(
+pub fn js_decrypt_with_secret_key(
     data: &[u8],
     key: &SecretKey,
     aad: Option<Vec<u8>>,
@@ -584,4 +585,367 @@ pub fn derive_decrypt_with_password(
 ) -> Result<Vec<u8>, JsValue> {
     Ok(derive_encrypt::KdfEncryptedData::try_from(data)?
         .decrypt_with_password_and_aad(password, &aad.unwrap_or_default())?)
+}
+
+#[wasm_bindgen]
+impl KeyPair {
+    pub fn generate(version: Option<KeyVersion>) -> KeyPair {
+        key::generate_keypair(version.unwrap_or(KeyVersion::Latest)).into()
+    }
+
+    #[wasm_bindgen(js_name = "getPublicKey")]
+    pub fn get_public_key(&self) -> PublicKey {
+        self.public_key.clone()
+    }
+
+    #[wasm_bindgen(js_name = "getPrivateKey")]
+    pub fn get_private_key(&self) -> PrivateKey {
+        self.private_key.clone()
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KeyVersion {
+        self.public_key.version()
+    }
+}
+
+#[wasm_bindgen]
+impl PublicKey {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KeyVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn encapsulate(
+        &self,
+        version: Option<KeyEncapsulationVersion>,
+    ) -> Result<EncapsulationResult, JsValue> {
+        encapsulate(self, version)
+    }
+}
+
+#[wasm_bindgen]
+impl PrivateKey {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KeyVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen(js_name = "mixKeyExchange")]
+    pub fn mix_key_exchange(&self, public_key: &PublicKey) -> Result<Vec<u8>, JsValue> {
+        mix_key_exchange(self, public_key)
+    }
+
+    #[wasm_bindgen]
+    pub fn decapsulate(&self, encapsulated_key: &EncapsulatedKey) -> Result<SecretKey, JsValue> {
+        Ok(key_encapsulation::decapsulate(self, encapsulated_key)?)
+    }
+}
+
+#[wasm_bindgen]
+impl SecretKey {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KeyVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn generate(version: Option<KeyVersion>) -> SecretKey {
+        key::generate_secret_key(version.unwrap_or(KeyVersion::Latest))
+    }
+}
+
+#[wasm_bindgen]
+impl SigningPublicKey {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> SigningKeyVersion {
+        self.version()
+    }
+}
+
+#[wasm_bindgen]
+impl SigningKeyPair {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> SigningKeyVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn sign(&self, data: &[u8], version: Option<SignatureVersion>) -> Signature {
+        signature::sign(data, self, version.unwrap_or(SignatureVersion::Latest))
+    }
+}
+
+#[wasm_bindgen]
+impl DerivationParameters {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KeyDerivationVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen(js_name = "derive")]
+    pub fn js_derive(&self, password: &[u8]) -> Result<SecretKey, JsValue> {
+        Ok(self.derive(password)?)
+    }
+}
+
+#[wasm_bindgen]
+impl EncapsulationResult {
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> Result<KeyEncapsulationVersion, JsValue> {
+        Ok(EncapsulatedKey::try_from(self.encapsulated_key.as_slice())?.version())
+    }
+
+    #[wasm_bindgen(js_name = "getEncapsulatedKey")]
+    pub fn get_encapsulated_key(&self) -> Result<EncapsulatedKey, JsValue> {
+        Ok(EncapsulatedKey::try_from(self.encapsulated_key.as_slice())?)
+    }
+}
+
+#[wasm_bindgen]
+impl EncapsulatedKey {
+    #[wasm_bindgen(getter)]
+    pub fn bytes(&self) -> Vec<u8> {
+        self.clone().into()
+    }
+
+    #[wasm_bindgen(js_name = "fromBytes")]
+    pub fn from_bytes(buffer: &[u8]) -> Result<EncapsulatedKey, JsValue> {
+        Ok(EncapsulatedKey::try_from(buffer)?)
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KeyEncapsulationVersion {
+        self.version()
+    }
+}
+
+#[wasm_bindgen]
+impl Ciphertext {
+    #[wasm_bindgen(getter)]
+    pub fn bytes(&self) -> Vec<u8> {
+        self.clone().into()
+    }
+
+    #[wasm_bindgen(js_name = "fromBytes")]
+    pub fn from_bytes(buffer: &[u8]) -> Result<Ciphertext, JsValue> {
+        Ok(Ciphertext::try_from(buffer)?)
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> CiphertextVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn encrypt(
+        data: &[u8],
+        key: &[u8],
+        aad: Option<Vec<u8>>,
+        version: Option<CiphertextVersion>,
+    ) -> Result<Ciphertext, JsValue> {
+        Ok(ciphertext::encrypt_with_aad(
+            data,
+            key,
+            &aad.unwrap_or_default(),
+            version.unwrap_or(CiphertextVersion::Latest),
+        )?)
+    }
+
+    #[wasm_bindgen(js_name = "encryptWithSecretKey")]
+    pub fn encrypt_with_secret_key(
+        data: &[u8],
+        key: &SecretKey,
+        aad: Option<Vec<u8>>,
+        version: Option<CiphertextVersion>,
+    ) -> Result<Ciphertext, JsValue> {
+        Ok(ciphertext::encrypt_with_aad(
+            data,
+            key.as_bytes(),
+            &aad.unwrap_or_default(),
+            version.unwrap_or(CiphertextVersion::Latest),
+        )?)
+    }
+
+    #[wasm_bindgen(js_name = "encryptAsymmetric")]
+    pub fn encrypt_asymmetric(
+        data: &[u8],
+        key: &PublicKey,
+        aad: Option<Vec<u8>>,
+        version: Option<CiphertextVersion>,
+    ) -> Result<Ciphertext, JsValue> {
+        Ok(ciphertext::encrypt_asymmetric_with_aad(
+            data,
+            key,
+            &aad.unwrap_or_default(),
+            version.unwrap_or(CiphertextVersion::Latest),
+        )?)
+    }
+
+    #[wasm_bindgen(js_name = "decrypt")]
+    pub fn js_decrypt(&self, key: &[u8], aad: Option<Vec<u8>>) -> Result<Vec<u8>, JsValue> {
+        Ok(self.decrypt_with_aad(key, &aad.unwrap_or_default())?)
+    }
+
+    #[wasm_bindgen(js_name = "decryptWithSecretKey")]
+    pub fn js_decrypt_with_secret_key(
+        &self,
+        key: &SecretKey,
+        aad: Option<Vec<u8>>,
+    ) -> Result<Vec<u8>, JsValue> {
+        Ok(self.decrypt_with_aad(key.as_bytes(), &aad.unwrap_or_default())?)
+    }
+
+    #[wasm_bindgen(js_name = "decryptAsymmetric")]
+    pub fn js_decrypt_asymmetric(
+        &self,
+        key: &PrivateKey,
+        aad: Option<Vec<u8>>,
+    ) -> Result<Vec<u8>, JsValue> {
+        Ok(self.decrypt_asymmetric_with_aad(key, &aad.unwrap_or_default())?)
+    }
+}
+
+#[wasm_bindgen]
+impl Signature {
+    #[wasm_bindgen(getter)]
+    pub fn bytes(&self) -> Vec<u8> {
+        self.clone().into()
+    }
+
+    #[wasm_bindgen(js_name = "fromBytes")]
+    pub fn from_bytes(buffer: &[u8]) -> Result<Signature, JsValue> {
+        Ok(Signature::try_from(buffer)?)
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> SignatureVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen(js_name = "verify")]
+    pub fn js_verify(&self, data: &[u8], public_key: &SigningPublicKey) -> bool {
+        self.verify(data, public_key)
+    }
+}
+
+#[wasm_bindgen]
+impl PasswordHash {
+    #[wasm_bindgen(getter)]
+    pub fn bytes(&self) -> Vec<u8> {
+        self.clone().into()
+    }
+
+    #[wasm_bindgen(js_name = "fromBytes")]
+    pub fn from_bytes(buffer: &[u8]) -> Result<PasswordHash, JsValue> {
+        Ok(PasswordHash::try_from(buffer)?)
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> PasswordHashVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn hash(
+        password: &[u8],
+        version: Option<PasswordHashVersion>,
+    ) -> Result<PasswordHash, JsValue> {
+        Ok(password_hash::hash_password(
+            password,
+            version.unwrap_or(PasswordHashVersion::Latest),
+        )?)
+    }
+
+    #[wasm_bindgen]
+    pub fn verify(&self, password: &[u8]) -> bool {
+        self.verify_password(password)
+    }
+}
+
+#[wasm_bindgen]
+impl Share {
+    #[wasm_bindgen(getter)]
+    pub fn bytes(&self) -> Vec<u8> {
+        self.clone().into()
+    }
+
+    #[wasm_bindgen(js_name = "fromBytes")]
+    pub fn from_bytes(buffer: &[u8]) -> Result<Share, JsValue> {
+        Ok(Share::try_from(buffer)?)
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> SecretSharingVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn generate(
+        n_shares: u8,
+        threshold: u8,
+        length: Option<usize>,
+        version: Option<SecretSharingVersion>,
+    ) -> Result<Vec<Share>, JsValue> {
+        Ok(secret_sharing::generate_shared_key(
+            n_shares,
+            threshold,
+            length.unwrap_or(32),
+            version.unwrap_or(SecretSharingVersion::Latest),
+        )?)
+    }
+
+    /// Recovers the secret from the given shares.
+    ///
+    /// The `Share` objects are consumed: they are freed by this call, even when it throws, and cannot be used afterwards.
+    #[wasm_bindgen]
+    pub fn join(shares: Vec<Share>) -> Result<Vec<u8>, JsValue> {
+        Ok(secret_sharing::join_shares(&shares)?)
+    }
+}
+
+#[wasm_bindgen]
+impl KdfEncryptedData {
+    #[wasm_bindgen(getter)]
+    pub fn bytes(&self) -> Vec<u8> {
+        self.clone().into()
+    }
+
+    #[wasm_bindgen(js_name = "fromBytes")]
+    pub fn from_bytes(buffer: &[u8]) -> Result<KdfEncryptedData, JsValue> {
+        Ok(KdfEncryptedData::try_from(buffer)?)
+    }
+
+    #[wasm_bindgen(js_name = "version")]
+    pub fn js_version(&self) -> KdfEncryptedDataVersion {
+        self.version()
+    }
+
+    #[wasm_bindgen]
+    pub fn encrypt(
+        data: &[u8],
+        password: &[u8],
+        parameters: &DerivationParameters,
+        aad: Option<Vec<u8>>,
+        version: Option<CiphertextVersion>,
+    ) -> Result<KdfEncryptedData, JsValue> {
+        Ok(derive_encrypt::encrypt_with_password_and_aad(
+            data,
+            password,
+            &aad.unwrap_or_default(),
+            parameters.clone(),
+            version.unwrap_or(CiphertextVersion::Latest),
+        )?)
+    }
+
+    #[wasm_bindgen]
+    pub fn decrypt(&self, password: &[u8], aad: Option<Vec<u8>>) -> Result<Vec<u8>, JsValue> {
+        Ok(self.decrypt_with_password_and_aad(password, &aad.unwrap_or_default())?)
+    }
+}
+
+#[wasm_bindgen(js_name = "getVersion")]
+pub fn get_version(data: &[u8], data_type: DataType) -> Result<u16, JsValue> {
+    Ok(utils::get_version(data, data_type)?)
 }

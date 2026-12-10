@@ -35,12 +35,16 @@ use secret_sharing_v1::ShareV1;
 use std::borrow::Borrow;
 use std::convert::TryFrom;
 
+#[cfg(feature = "wbindgen")]
+use wasm_bindgen::prelude::*;
+
 #[cfg(feature = "fuzz")]
 use arbitrary::Arbitrary;
 
 /// A part of the secret key. You need multiple of them to recompute the secret key.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen)]
 pub struct Share {
     pub(crate) header: Header<Share>,
     payload: SharePayload,

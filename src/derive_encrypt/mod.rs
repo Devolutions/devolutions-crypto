@@ -3,6 +3,9 @@ mod kdf_encrypted_data_v1;
 use std::borrow::Borrow;
 use std::convert::TryFrom;
 
+#[cfg(feature = "wbindgen")]
+use wasm_bindgen::prelude::*;
+
 use crate::ciphertext;
 use crate::enums::KdfEncryptedDataSubtype;
 use crate::key_derivation::DerivationParameters;
@@ -23,6 +26,7 @@ use arbitrary::Arbitrary;
 /// so no external state is required to decrypt.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "fuzz", derive(Arbitrary))]
+#[cfg_attr(feature = "wbindgen", wasm_bindgen(inspectable))]
 pub struct KdfEncryptedData {
     pub(crate) header: Header<KdfEncryptedData>,
     payload: KdfEncryptedDataPayload,
