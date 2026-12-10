@@ -7,24 +7,24 @@ class TestAsymmetric(unittest.TestCase):
         keypair = devolutions_crypto.generate_keypair()
         plaintext = b'Test plaintext'
 
-        ciphertext = devolutions_crypto.encrypt_asymmetric(plaintext, keypair.public_key)
+        ciphertext = devolutions_crypto.encrypt_asymmetric(plaintext, keypair.get_public_key().to_bytes())
 
-        self.assertEqual(devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.private_key), plaintext)
+        self.assertEqual(devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.get_private_key().to_bytes()), plaintext)
 
     def test_asymmetric_with_aad(self):
         keypair = devolutions_crypto.generate_keypair()
         plaintext = b'Test plaintext'
         aad = b"Test AAD"
 
-        ciphertext = devolutions_crypto.encrypt_asymmetric_with_aad(plaintext, keypair.public_key, aad)
+        ciphertext = devolutions_crypto.encrypt_asymmetric_with_aad(plaintext, keypair.get_public_key().to_bytes(), aad)
 
-        self.assertEqual(devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.private_key, aad), plaintext)
-
-        with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.private_key)
+        self.assertEqual(devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.get_private_key().to_bytes(), aad), plaintext)
 
         with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.private_key, b"Wrong AAD")
+            devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.get_private_key().to_bytes())
+
+        with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
+            devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.get_private_key().to_bytes(), b"Wrong AAD")
 
 
 if __name__ == "__main__":

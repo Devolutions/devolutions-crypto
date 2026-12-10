@@ -9,7 +9,7 @@ class SignatureTests: XCTestCase {
     let signature = try sign(data: data, keypair: keypair.getPrivateKey())
 
     XCTAssertTrue(
-      try verifySignature(data: data, publicKey: keypair.getPublicKey(), signature: signature))
+      try verifySignature(data: data, publicKey: keypair.getPublicKey().toBytes(), signature: signature))
   }
 
   func testWrongSignature() throws {
@@ -20,6 +20,6 @@ class SignatureTests: XCTestCase {
     let signature = try sign(data: data, keypair: keypair.getPrivateKey())
 
     XCTAssertFalse(
-      try verifySignature(data: wrongData, publicKey: keypair.getPublicKey(), signature: signature))
+      try verifySignature(data: wrongData, publicKey: keypair.getPublicKey().toBytes(), signature: signature))
   }
 }
