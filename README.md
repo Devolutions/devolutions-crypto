@@ -1,7 +1,7 @@
 # devolutions-crypto
 
 This repo contains the library used for cryptography of products used by Devolutions. 
-It also includes wrappers for it in different languages. The supported languages are: [Rust](src/), [C#](wrappers/csharp/), [Javascript/Typescript](wrappers/wasm/), [Kotlin](wrappers/kotlin), [Swift](wrappers/swift/), Python.
+It also includes wrappers for it in different languages. The supported languages are [Rust](src/), [C#](wrappers/csharp/), [Javascript/Typescript](wrappers/wasm/), [Swift](wrappers/swift/) and [Python](wrappers/python).
 The Javascript version of the library is compiled using WebAssembly and can run in a browser.
 
 devolutions-crypto uses the following algorithms.
