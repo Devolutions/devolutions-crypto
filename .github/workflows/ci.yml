@@ -151,31 +151,6 @@ jobs:
       - uses: actions/checkout@v6.1.0
       - uses: $/.github/workflows/swift
 
-##### KOTLIN BUILD #####
-  kotlin_windows:
-    needs: [setup_config]
-    runs-on: "windows-2022"
-
-    steps:
-      - uses: actions/checkout@v6.1.0
-      - uses: $/.github/workflows/kotlin/kotlin-windows
-
-  kotlin_macos:
-    needs: [setup_config]
-    runs-on: "macos-15"
-
-    steps:
-      - uses: actions/checkout@v6.1.0
-      - uses: $/.github/workflows/kotlin/kotlin-macos
-
-  build_kotlin:
-    needs: [setup_config, kotlin_macos, kotlin_windows ]
-    runs-on: "ubuntu-22.04"
-
-    steps:
-      - uses: actions/checkout@v6.1.0
-      - uses: $/.github/workflows/kotlin/kotlin-linux
-
   tests_nuget_android:
     needs: [nugets, setup_config]
     runs-on: "ubuntu-22.04"
