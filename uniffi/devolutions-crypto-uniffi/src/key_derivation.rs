@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::{Argon2Parameters, Result};
+use crate::{Argon2Parameters, KeyDerivationVersion, Result};
 
 #[derive(uniffi::Record)]
 pub struct KeyDerivationResult {
@@ -60,4 +60,33 @@ pub fn get_pbkdf2_derivation_parameters(iterations: u32) -> Result<Vec<u8>> {
             .parameters()?
             .into(),
     )
+}
+
+#[derive(uniffi::Object)]
+pub struct DerivationParameters(devolutions_crypto::key_derivation::DerivationParameters);
+
+#[uniffi::export]
+impl DerivationParameters {
+    #[uniffi::constructor]
+    pub fn from_bytes(data: Vec<u8>) -> Result<Arc<Self>> {
+        Ok(Arc::new(Self(data.as_slice().try_into()?)))
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        self.0.clone().into()
+    }
+
+    pub fn version(&self) -> KeyDerivationVersion {
+        self.0.version()
+    }
+
+    pub fn derive(&self, password: Vec<u8>) -> Result<Arc<crate::SecretKey>> {
+        Ok(Arc::new(crate::SecretKey(self.0.derive(&password)?)))
+    }
+}
+
+impl DerivationParameters {
+    pub(crate) fn inner(&self) -> &devolutions_crypto::key_derivation::DerivationParameters {
+        &self.0
+    }
 }

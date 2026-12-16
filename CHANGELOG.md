@@ -6,8 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### Added
+
+- uniffi (Swift, Python): object classes with `version()` accessors for `Ciphertext`, `PublicKey`, `PrivateKey`, `SecretKey`, `KeyPair`, `SigningKeyPair`, `SigningPublicKey`, `Signature`, `PasswordHash`, `Share`, `EncapsulatedKey`, `DerivationParameters` and `KdfEncryptedData`, `generate_shares`, `join_shares_objects` and `get_version(data, data_type)`.
+
 ### Breaking Changes
 
+- uniffi: `KeyPair` and `EncapsulationResult` are objects instead of records. Use `get_public_key()` / `get_private_key()` and `get_encapsulated_key()` / `get_secret_key()`, then `to_bytes()` for the raw bytes. `generate_keypair` and `encapsulate` now return them.
+- uniffi: `SigningKeyPair.get_public_key()` returns a `SigningPublicKey` object instead of bytes.
 - Removed the Kotlin bindings.
 
 ## [0.12.0] - 2026-12-10

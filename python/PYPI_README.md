@@ -109,10 +109,10 @@ keypair = devolutions_crypto.generate_keypair()
 
 # Encrypt data with the public key
 plaintext = b"Secret message for Bob"
-ciphertext = devolutions_crypto.encrypt_asymmetric(plaintext, keypair.public_key)
+ciphertext = devolutions_crypto.encrypt_asymmetric(plaintext, keypair.get_public_key().to_bytes())
 
 # Decrypt with the private key
-decrypted = devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.private_key)
+decrypted = devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.get_private_key().to_bytes())
 assert decrypted == plaintext
 ```
 
@@ -133,10 +133,10 @@ bob_keypair = devolutions_crypto.generate_keypair()
 
 # Alice encrypts a message for Bob using his public key
 message = b"Hello Bob!"
-ciphertext = devolutions_crypto.encrypt_asymmetric(message, bob_keypair.public_key)
+ciphertext = devolutions_crypto.encrypt_asymmetric(message, bob_keypair.get_public_key().to_bytes())
 
 # Bob decrypts the message using his private key
-decrypted = devolutions_crypto.decrypt_asymmetric(ciphertext, bob_keypair.private_key)
+decrypted = devolutions_crypto.decrypt_asymmetric(ciphertext, bob_keypair.get_private_key().to_bytes())
 assert decrypted == message
 ```
 
@@ -173,7 +173,7 @@ import devolutions_crypto
 signing_keypair = devolutions_crypto.generate_signing_keypair()
 
 # Extract the public key
-public_key = signing_keypair.get_public_key()
+public_key = signing_keypair.get_public_key().to_bytes()
 ```
 
 #### Signing Data
