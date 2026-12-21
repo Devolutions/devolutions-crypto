@@ -11,29 +11,29 @@ class TestPostQuantum(unittest.TestCase):
     def test_keypair_sizes(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
 
-        self.assertEqual(len(keypair.private_key), 40)
-        self.assertEqual(len(keypair.public_key), 1224)
+        self.assertEqual(len(keypair.get_private_key().to_bytes()), 40)
+        self.assertEqual(len(keypair.get_public_key().to_bytes()), 1224)
 
     def test_asymmetric_v3(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
         plaintext = b'Test plaintext'
 
-        ciphertext = devolutions_crypto.encrypt_asymmetric(plaintext, keypair.public_key, CiphertextVersion.V3)
+        ciphertext = devolutions_crypto.encrypt_asymmetric(plaintext, keypair.get_public_key().to_bytes(), CiphertextVersion.V3)
 
         self.assertEqual(len(ciphertext), 8 + 1120 + 24 + len(plaintext) + 16)
-        self.assertEqual(devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.private_key), plaintext)
+        self.assertEqual(devolutions_crypto.decrypt_asymmetric(ciphertext, keypair.get_private_key().to_bytes()), plaintext)
 
     def test_asymmetric_v3_with_aad(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
         plaintext = b'Test plaintext'
         aad = b'Test AAD'
 
-        ciphertext = devolutions_crypto.encrypt_asymmetric_with_aad(plaintext, keypair.public_key, aad, CiphertextVersion.V3)
+        ciphertext = devolutions_crypto.encrypt_asymmetric_with_aad(plaintext, keypair.get_public_key().to_bytes(), aad, CiphertextVersion.V3)
 
-        self.assertEqual(devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.private_key, aad), plaintext)
+        self.assertEqual(devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.get_private_key().to_bytes(), aad), plaintext)
 
         with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.private_key, b'Wrong AAD')
+            devolutions_crypto.decrypt_asymmetric_with_aad(ciphertext, keypair.get_private_key().to_bytes(), b'Wrong AAD')
 
     def test_asymmetric_v3_rejects_wrong_keys(self):
         v1_keypair = devolutions_crypto.generate_keypair(KeyVersion.V1)
@@ -41,55 +41,55 @@ class TestPostQuantum(unittest.TestCase):
         other_v2_keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
 
         with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.encrypt_asymmetric(b'data', v1_keypair.public_key, CiphertextVersion.V3)
+            devolutions_crypto.encrypt_asymmetric(b'data', v1_keypair.get_public_key().to_bytes(), CiphertextVersion.V3)
 
-        ciphertext = devolutions_crypto.encrypt_asymmetric(b'data', v2_keypair.public_key, CiphertextVersion.V3)
-
-        with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.decrypt_asymmetric(ciphertext, v1_keypair.private_key)
+        ciphertext = devolutions_crypto.encrypt_asymmetric(b'data', v2_keypair.get_public_key().to_bytes(), CiphertextVersion.V3)
 
         with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.decrypt_asymmetric(ciphertext, other_v2_keypair.private_key)
+            devolutions_crypto.decrypt_asymmetric(ciphertext, v1_keypair.get_private_key().to_bytes())
+
+        with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
+            devolutions_crypto.decrypt_asymmetric(ciphertext, other_v2_keypair.get_private_key().to_bytes())
 
     def test_mix_key_exchange_rejects_v2_keys(self):
         v1_keypair = devolutions_crypto.generate_keypair(KeyVersion.V1)
         v2_keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
 
         with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.mix_key_exchange(v2_keypair.private_key, v1_keypair.public_key)
+            devolutions_crypto.mix_key_exchange(v2_keypair.get_private_key().to_bytes(), v1_keypair.get_public_key().to_bytes())
 
     def test_encapsulate_decapsulate(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
 
-        result = devolutions_crypto.encapsulate(keypair.public_key)
+        result = devolutions_crypto.encapsulate(keypair.get_public_key().to_bytes())
 
-        self.assertEqual(len(result.encapsulated_key), 1128)
-        self.assertEqual(len(result.secret_key), 40)
-        self.assertEqual(devolutions_crypto.decapsulate(keypair.private_key, result.encapsulated_key), result.secret_key)
+        self.assertEqual(len(result.get_encapsulated_key().to_bytes()), 1128)
+        self.assertEqual(len(result.get_secret_key().to_bytes()), 40)
+        self.assertEqual(devolutions_crypto.decapsulate(keypair.get_private_key().to_bytes(), result.get_encapsulated_key().to_bytes()), result.get_secret_key().to_bytes())
 
-        explicit = devolutions_crypto.encapsulate(keypair.public_key, KeyEncapsulationVersion.V1)
-        self.assertNotEqual(explicit.secret_key, result.secret_key)
+        explicit = devolutions_crypto.encapsulate(keypair.get_public_key().to_bytes(), KeyEncapsulationVersion.V1)
+        self.assertNotEqual(explicit.get_secret_key().to_bytes(), result.get_secret_key().to_bytes())
 
     def test_decapsulate_with_wrong_key_gives_different_secret(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
         other_keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
 
-        result = devolutions_crypto.encapsulate(keypair.public_key)
+        result = devolutions_crypto.encapsulate(keypair.get_public_key().to_bytes())
 
-        self.assertNotEqual(devolutions_crypto.decapsulate(other_keypair.private_key, result.encapsulated_key), result.secret_key)
+        self.assertNotEqual(devolutions_crypto.decapsulate(other_keypair.get_private_key().to_bytes(), result.get_encapsulated_key().to_bytes()), result.get_secret_key().to_bytes())
 
     def test_encapsulate_rejects_v1_key(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V1)
 
         with self.assertRaises(devolutions_crypto.DevolutionsCryptoError):
-            devolutions_crypto.encapsulate(keypair.public_key)
+            devolutions_crypto.encapsulate(keypair.get_public_key().to_bytes())
 
     def test_secret_key_usable_for_symmetric_encryption(self):
         keypair = devolutions_crypto.generate_keypair(KeyVersion.V2)
-        result = devolutions_crypto.encapsulate(keypair.public_key)
-        recovered = devolutions_crypto.decapsulate(keypair.private_key, result.encapsulated_key)
+        result = devolutions_crypto.encapsulate(keypair.get_public_key().to_bytes())
+        recovered = devolutions_crypto.decapsulate(keypair.get_private_key().to_bytes(), result.get_encapsulated_key().to_bytes())
 
-        ciphertext = devolutions_crypto.encrypt_with_secret_key(b'symmetric', result.secret_key)
+        ciphertext = devolutions_crypto.encrypt_with_secret_key(b'symmetric', result.get_secret_key().to_bytes())
 
         self.assertEqual(devolutions_crypto.decrypt_with_secret_key(ciphertext, recovered), b'symmetric')
 

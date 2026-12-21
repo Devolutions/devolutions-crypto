@@ -6,7 +6,7 @@ class TestSignature(unittest.TestCase):
     def test_signature(self):
         data = b"this is some test data"
         keypair = devolutions_crypto.generate_signing_keypair()
-        public = keypair.get_public_key()
+        public = keypair.get_public_key().to_bytes()
 
         signature = devolutions_crypto.sign(data, keypair.get_private_key())
 

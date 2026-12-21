@@ -9,16 +9,16 @@ class PostQuantumTests: XCTestCase {
   func testGenerateKeypairV2Sizes() {
     let keypair = generateKeypair(version: .v2)
 
-    XCTAssertEqual(keypair.privateKey.count, 40)
-    XCTAssertEqual(keypair.publicKey.count, 1224)
+    XCTAssertEqual(keypair.getPrivateKey().toBytes().count, 40)
+    XCTAssertEqual(keypair.getPublicKey().toBytes().count, 1224)
   }
 
   func testEncryptDecryptAsymmetricV3() throws {
     let data = Data("This is some test data".utf8)
     let keypair = generateKeypair(version: .v2)
 
-    let encrypted = try encryptAsymmetric(data: data, key: keypair.publicKey, version: .v3)
-    let decrypted = try decryptAsymmetric(data: encrypted, key: keypair.privateKey)
+    let encrypted = try encryptAsymmetric(data: data, key: keypair.getPublicKey().toBytes(), version: .v3)
+    let decrypted = try decryptAsymmetric(data: encrypted, key: keypair.getPrivateKey().toBytes())
 
     XCTAssertEqual(encrypted.count, 8 + 1120 + 24 + data.count + 16)
     XCTAssertEqual(data, decrypted)
@@ -31,12 +31,12 @@ class PostQuantumTests: XCTestCase {
     let keypair = generateKeypair(version: .v2)
 
     let encrypted = try encryptAsymmetricWithAad(
-      data: data, key: keypair.publicKey, aad: aad, version: .v3)
+      data: data, key: keypair.getPublicKey().toBytes(), aad: aad, version: .v3)
 
     XCTAssertEqual(
-      try decryptAsymmetricWithAad(data: encrypted, key: keypair.privateKey, aad: aad), data)
+      try decryptAsymmetricWithAad(data: encrypted, key: keypair.getPrivateKey().toBytes(), aad: aad), data)
     XCTAssertThrowsError(
-      try decryptAsymmetricWithAad(data: encrypted, key: keypair.privateKey, aad: wrongAad)
+      try decryptAsymmetricWithAad(data: encrypted, key: keypair.getPrivateKey().toBytes(), aad: wrongAad)
     ) { error in
       XCTAssertTrue(error is DevolutionsCryptoError)
     }
@@ -46,7 +46,7 @@ class PostQuantumTests: XCTestCase {
     let data = Data("This is some test data".utf8)
     let keypair = generateKeypair(version: .v1)
 
-    XCTAssertThrowsError(try encryptAsymmetric(data: data, key: keypair.publicKey, version: .v3))
+    XCTAssertThrowsError(try encryptAsymmetric(data: data, key: keypair.getPublicKey().toBytes(), version: .v3))
   }
 
   func testDecryptAsymmetricV3WrongKey() throws {
@@ -54,43 +54,43 @@ class PostQuantumTests: XCTestCase {
     let keypair = generateKeypair(version: .v2)
     let other = generateKeypair(version: .v2)
 
-    let encrypted = try encryptAsymmetric(data: data, key: keypair.publicKey, version: .v3)
+    let encrypted = try encryptAsymmetric(data: data, key: keypair.getPublicKey().toBytes(), version: .v3)
 
-    XCTAssertThrowsError(try decryptAsymmetric(data: encrypted, key: other.privateKey))
+    XCTAssertThrowsError(try decryptAsymmetric(data: encrypted, key: other.getPrivateKey().toBytes()))
   }
 
   func testMixKeyExchangeRejectsV2() {
     let v1 = generateKeypair(version: .v1)
     let v2 = generateKeypair(version: .v2)
 
-    XCTAssertThrowsError(try mixKeyExchange(privateKey: v2.privateKey, publicKey: v1.publicKey))
+    XCTAssertThrowsError(try mixKeyExchange(privateKey: v2.getPrivateKey().toBytes(), publicKey: v1.getPublicKey().toBytes()))
   }
 
   func testEncapsulateDecapsulate() throws {
     let keypair = generateKeypair(version: .v2)
 
-    let result = try encapsulate(publicKey: keypair.publicKey)
+    let result = try encapsulate(publicKey: keypair.getPublicKey().toBytes())
     let recovered = try decapsulate(
-      privateKey: keypair.privateKey, encapsulatedKey: result.encapsulatedKey)
+      privateKey: keypair.getPrivateKey().toBytes(), encapsulatedKey: result.getEncapsulatedKey().toBytes())
 
-    XCTAssertEqual(result.encapsulatedKey.count, 1128)
-    XCTAssertEqual(result.secretKey, recovered)
+    XCTAssertEqual(result.getEncapsulatedKey().toBytes().count, 1128)
+    XCTAssertEqual(result.getSecretKey().toBytes(), recovered)
   }
 
   func testDecapsulateWrongKey() throws {
     let keypair = generateKeypair(version: .v2)
     let other = generateKeypair(version: .v2)
 
-    let result = try encapsulate(publicKey: keypair.publicKey, version: .v1)
-    let wrong = try decapsulate(privateKey: other.privateKey, encapsulatedKey: result.encapsulatedKey)
+    let result = try encapsulate(publicKey: keypair.getPublicKey().toBytes(), version: .v1)
+    let wrong = try decapsulate(privateKey: other.getPrivateKey().toBytes(), encapsulatedKey: result.getEncapsulatedKey().toBytes())
 
-    XCTAssertNotEqual(result.secretKey, wrong)
+    XCTAssertNotEqual(result.getSecretKey().toBytes(), wrong)
   }
 
   func testEncapsulateRejectsV1Key() {
     let keypair = generateKeypair(version: .v1)
 
-    XCTAssertThrowsError(try encapsulate(publicKey: keypair.publicKey))
+    XCTAssertThrowsError(try encapsulate(publicKey: keypair.getPublicKey().toBytes()))
   }
 
   func testDecryptAsymmetricV3Conformity() throws {

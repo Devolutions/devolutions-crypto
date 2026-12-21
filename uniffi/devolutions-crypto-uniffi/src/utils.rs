@@ -51,3 +51,8 @@ pub fn base64_encode_url(data: Vec<u8>) -> String {
 pub fn base64_decode_url(data: &str) -> Result<Vec<u8>> {
     devolutions_crypto::utils::base64_decode_url(data)
 }
+
+#[uniffi::export]
+pub fn get_version(data: Vec<u8>, data_type: DataType) -> Result<u16> {
+    devolutions_crypto::utils::get_version(&data, data_type)
+}
